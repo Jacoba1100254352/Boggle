@@ -5,7 +5,7 @@
 
 import SwiftUI
 import XCTest
-@testable import Boggle
+@testable import Letterfen
 
 final class BoggleTests: XCTestCase {
 
@@ -93,6 +93,15 @@ final class BoggleTests: XCTestCase {
         XCTAssertEqual(vm.foundWords, ["ant"])
         XCTAssertEqual(vm.score, 1)
         XCTAssertNil(vm.userMessage)
+    }
+
+    func testBundledWordListAndRedistributionNotice() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "dictionary", withExtension: "txt"))
+        let words = GameViewModel.parseDictionary(from: try String(contentsOf: url, encoding: .utf8))
+        XCTAssertTrue(Set(["an", "cat", "trace", "quiet", "queen"]).isSubset(of: words))
+        XCTAssertFalse(words.contains("jacob"))
+        let license = try XCTUnwrap(Bundle.main.url(forResource: "WordListLicense", withExtension: "txt"))
+        XCTAssertTrue(try String(contentsOf: license, encoding: .utf8).contains("Kevin Atkinson"))
     }
 
     func testDictionaryParserNormalizesCRLFEntries() {

@@ -21,11 +21,29 @@ final class BoggleUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Boggle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Letterfen"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["newRoundButton"].exists)
         XCTAssertTrue(app.buttons["gameSettingsButton"].exists)
         XCTAssertTrue(app.textFields["wordInput"].exists)
         XCTAssertTrue(app.buttons["boardTile_0_0"].exists)
+    }
+
+    func testSetupProvidesPrivacySupportAndWordListCredits() throws {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["gameSettingsButton"].tap()
+
+        let credits = app.buttons["wordListCredits"]
+        let scroll = app.scrollViews.firstMatch
+        for _ in 0..<9 where !credits.isHittable {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["privacyPolicyLink"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["supportLink"].exists)
+        XCTAssertTrue(credits.isHittable)
+        credits.tap()
+        XCTAssertTrue(app.navigationBars["Word list credits"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Kevin Atkinson")).firstMatch.exists)
     }
 
     func testNumberedPathSupportsTappingBacktrackingAndDragging() throws {

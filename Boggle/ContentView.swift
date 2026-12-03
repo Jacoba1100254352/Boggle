@@ -144,10 +144,11 @@ struct ContentView: View {
             }
 
             HStack(spacing: 8) {
-                Image("BoggleMark")
+                Image("LetterfenMark")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
                     .padding(6)
                     .background(
                         RoundedRectangle(cornerRadius: 13, style: .continuous)
@@ -155,7 +156,7 @@ struct ContentView: View {
                     )
                     .accessibilityHidden(true)
 
-                Text("Boggle")
+                Text("Letterfen")
                     .font(.title3.weight(.black))
                     .foregroundStyle(Color(red: 0.06, green: 0.16, blue: 0.24))
                     .lineLimit(1)

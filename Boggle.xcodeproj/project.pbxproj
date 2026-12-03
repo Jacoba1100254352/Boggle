@@ -10,6 +10,8 @@
 		F32B8A202F22000100B0661E /* BoardGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F32B8A1F2F22000100B0661E /* BoardGenerator.swift */; };
 		F31C0B182EF755C9006D37BA /* BoardWordFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31C0B172EF755C9006D37BA /* BoardWordFinder.swift */; };
 		F40A59A72E1FB30200A8D0F1 /* dictionary.txt in Resources */ = {isa = PBXBuildFile; fileRef = F40A59A62E1FB30200A8D0F1 /* dictionary.txt */; };
+		A132774194AB40EAB9A60002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A132774194AB40EAB9A60001 /* PrivacyInfo.xcprivacy */; };
+		A132774194AB40EAB9A60004 /* WordListLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = A132774194AB40EAB9A60003 /* WordListLicense.txt */; };
 		F42588722E11BA9100333C40 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42588712E11BA9100333C40 /* Rules.swift */; };
 		F42588742E11BB0100333C40 /* RuleSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42588732E11BB0100333C40 /* RuleSettingsView.swift */; };
 		F42588782E11D29F00333C40 /* BoggleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42588772E11D29F00333C40 /* BoggleApp.swift */; };
@@ -47,10 +49,12 @@
 		F32B8A1F2F22000100B0661E /* BoardGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardGenerator.swift; sourceTree = "<group>"; };
 		F31C0B172EF755C9006D37BA /* BoardWordFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardWordFinder.swift; sourceTree = "<group>"; };
 		F40A59A62E1FB30200A8D0F1 /* dictionary.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = dictionary.txt; sourceTree = "<group>"; };
+		A132774194AB40EAB9A60001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A132774194AB40EAB9A60003 /* WordListLicense.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = WordListLicense.txt; sourceTree = "<group>"; };
 		F42588712E11BA9100333C40 /* Rules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rules.swift; sourceTree = "<group>"; };
 		F42588732E11BB0100333C40 /* RuleSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleSettingsView.swift; sourceTree = "<group>"; };
 		F42588772E11D29F00333C40 /* BoggleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoggleApp.swift; sourceTree = "<group>"; };
-		F44913B72AF59536001BBA2D /* Boggle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Boggle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F44913B72AF59536001BBA2D /* Letterfen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Letterfen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F44913C52AF59537001BBA2D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		F44913C72AF59540001BBA2D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F44913CA2AF59540001BBA2D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -104,7 +108,7 @@
 		F44913B82AF59536001BBA2D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F44913B72AF59536001BBA2D /* Boggle.app */,
+				F44913B72AF59536001BBA2D /* Letterfen.app */,
 				F44913D02AF59541001BBA2D /* BoggleTests.xctest */,
 				F44913DA2AF59541001BBA2D /* BoggleUITests.xctest */,
 			);
@@ -125,6 +129,8 @@
 				F44913C72AF59540001BBA2D /* Assets.xcassets */,
 				F44913C92AF59540001BBA2D /* LaunchScreen.storyboard */,
 				F40A59A62E1FB30200A8D0F1 /* dictionary.txt */,
+				A132774194AB40EAB9A60001 /* PrivacyInfo.xcprivacy */,
+				A132774194AB40EAB9A60003 /* WordListLicense.txt */,
 				F42588712E11BA9100333C40 /* Rules.swift */,
 				F42588732E11BB0100333C40 /* RuleSettingsView.swift */,
 				F42588772E11D29F00333C40 /* BoggleApp.swift */,
@@ -165,8 +171,8 @@
 			dependencies = (
 			);
 			name = Boggle;
-			productName = Boggle;
-			productReference = F44913B72AF59536001BBA2D /* Boggle.app */;
+			productName = Letterfen;
+			productReference = F44913B72AF59536001BBA2D /* Letterfen.app */;
 			productType = "com.apple.product-type.application";
 		};
 		F44913CF2AF59541001BBA2D /* BoggleTests */ = {
@@ -254,6 +260,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F40A59A72E1FB30200A8D0F1 /* dictionary.txt in Resources */,
+				A132774194AB40EAB9A60002 /* PrivacyInfo.xcprivacy in Resources */,
+				A132774194AB40EAB9A60004 /* WordListLicense.txt in Resources */,
 				F44913C62AF59537001BBA2D /* Main.storyboard in Resources */,
 				F44913C82AF59540001BBA2D /* Assets.xcassets in Resources */,
 				F44913CB2AF59540001BBA2D /* LaunchScreen.storyboard in Resources */,
@@ -476,7 +484,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YS494KWSAN;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Boggle;
+				INFOPLIST_KEY_CFBundleDisplayName = Letterfen;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -485,14 +494,14 @@
 				INFOPLIST_KEY_UIStatusBarStyle = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.Boggle;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen;
+				PRODUCT_NAME = Letterfen;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -508,7 +517,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YS494KWSAN;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Boggle;
+				INFOPLIST_KEY_CFBundleDisplayName = Letterfen;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -517,14 +527,14 @@
 				INFOPLIST_KEY_UIStatusBarStyle = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.Boggle;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen;
+				PRODUCT_NAME = Letterfen;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -540,12 +550,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.BoggleTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Boggle.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Boggle";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Letterfen.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Letterfen";
 			};
 			name = Debug;
 		};
@@ -558,12 +568,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.BoggleTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Boggle.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Boggle";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Letterfen.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Letterfen";
 			};
 			name = Release;
 		};
@@ -574,7 +584,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.BoggleUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -590,7 +600,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.BoggleUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobanderson.letterfen.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;

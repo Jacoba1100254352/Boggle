@@ -76,6 +76,7 @@ struct RuleSettingsView: View {
                         boardCard
                         timerCard
                         rulesCard
+                        aboutLinks
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
@@ -102,6 +103,43 @@ struct RuleSettingsView: View {
             }
         }
         .navigationViewStyle(.stack)
+    }
+
+    private var aboutLinks: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Link("Privacy policy", destination: URL(string: "https://jacoba1100254352.github.io/letterfen-support/privacy.html")!)
+                .accessibilityIdentifier("privacyPolicyLink")
+                .frame(minHeight: 44)
+            Divider()
+            Link("Contact support", destination: URL(string: "https://jacoba1100254352.github.io/letterfen-support/")!)
+                .accessibilityIdentifier("supportLink")
+                .frame(minHeight: 44)
+            Divider()
+            NavigationLink("Word list credits") {
+                ScrollView {
+                    Text(verbatim: wordListLicense)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                        .padding()
+                }
+                .navigationTitle("Word list credits")
+                .navigationBarTitleDisplayMode(.inline)
+            }
+            .accessibilityIdentifier("wordListCredits")
+            .frame(minHeight: 44)
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(cardBackground)
+    }
+
+    private var wordListLicense: String {
+        guard let url = Bundle.main.url(forResource: "WordListLicense", withExtension: "txt"),
+              let notice = try? String(contentsOf: url, encoding: .utf8) else {
+            return "The word list license could not be opened."
+        }
+        return notice
     }
 
     private var heroCard: some View {
