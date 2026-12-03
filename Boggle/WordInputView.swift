@@ -34,7 +34,7 @@ struct WordInputView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color(red: 0.20, green: 0.40, blue: 0.47))
 
-                TextField("Type a board word", text: editableWord)
+                TextField("Type a word", text: editableWord)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color(red: 0.13, green: 0.22, blue: 0.30))
                     .textInputAutocapitalization(.characters)
