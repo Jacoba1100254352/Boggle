@@ -26,6 +26,7 @@ struct UserMessage: Identifiable, Equatable {
     @Published var currentWord = ""
     // A running list of words the user has found so far.
     @Published var foundWords: [String] = []
+    var foundWordSet: Set<String> { Set(foundWords) }
     // The user's current score for this round.
     @Published var score = 0
     // Time left in the round (in seconds).
@@ -115,12 +116,13 @@ struct UserMessage: Identifiable, Equatable {
     func submitWord(selectedLetters: [Position]) -> Bool {
         let word = currentWord.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !word.isEmpty else { return false }
+        refreshTimer()
         guard !isRoundOver else {
             userMessage = UserMessage(message: "The round is over. Start a new round to keep playing.")
             return false
         }
 
-        let ctx = GameContext(grid: grid, previousWords: Set(foundWords))
+        let ctx = GameContext(grid: grid, previousWords: foundWordSet)
         switch ruleEngine.evaluate(word: word, path: selectedLetters, in: ctx) {
         case .success(let bonus):
             // If custom rules pass, check if it's a real word in our dictionary

@@ -28,6 +28,65 @@ final class BoggleUITests: XCTestCase {
         XCTAssertTrue(app.buttons["boardTile_0_0"].exists)
     }
 
+    func testNumberedPathSupportsTappingBacktrackingAndDragging() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-boardSize", "5"]
+        app.launch()
+
+        let first = app.buttons["boardTile_0_0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        for column in 0..<5 {
+            app.buttons["boardTile_0_\(column)"].tap()
+        }
+        for column in (0..<5).reversed() {
+            app.buttons["boardTile_1_\(column)"].tap()
+        }
+        let tenth = app.buttons["boardTile_1_0"]
+        XCTAssertEqual(first.value as? String, "Selected, step 1")
+        XCTAssertEqual(tenth.value as? String, "Selected, step 10")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Ten-step path during play"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        let ninth = app.buttons["boardTile_1_1"]
+        ninth.tap()
+        XCTAssertEqual(tenth.value as? String, "Not selected")
+        XCTAssertEqual(ninth.value as? String, "Selected, step 9")
+
+        app.buttons["clearWordButton"].tap()
+        XCTAssertEqual(first.value as? String, "Not selected")
+        let second = app.buttons["boardTile_0_1"]
+        first.press(forDuration: 0.1, thenDragTo: second)
+        XCTAssertEqual(first.value as? String, "Selected, step 1")
+        XCTAssertEqual(second.value as? String, "Selected, step 2")
+    }
+
+    func testLandscapeBoardCanBeTracedFromCornerToCorner() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments += ["-boardSize", "5"]
+        app.launch()
+
+        let first = app.buttons["boardTile_0_0"]
+        let last = app.buttons["boardTile_4_4"]
+        XCTAssertTrue(last.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertTrue(first.isHittable)
+        XCTAssertTrue(last.isHittable)
+        XCTAssertTrue(app.frame.contains(first.frame))
+        XCTAssertTrue(app.frame.contains(last.frame))
+        XCTAssertTrue(app.textFields["wordInput"].isHittable)
+        first.press(forDuration: 0.1, thenDragTo: last, withVelocity: .slow, thenHoldForDuration: 0)
+        XCTAssertEqual(last.value as? String, "Selected, step 5")
+
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "Full board in landscape"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testInvalidTypedWordShowsInlineFeedback() throws {
         let app = XCUIApplication()
         app.launch()

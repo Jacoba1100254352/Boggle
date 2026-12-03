@@ -6,31 +6,22 @@ import SwiftUI
 
 struct BoggleGridView: View {
     let grid: [[String]]
-    @Binding var selectedLetters: [Position]
-    var isInteractive = true
-    var onSelect: (Position) -> Void
+    let selectedLetters: [Position]
+    var onSelect: ((Position) -> Void)? = nil
     @State private var dragOrigin: Position?
     @State private var lastDraggedPosition: Position?
 
     var body: some View {
+        let dimension = max(grid.count, 1)
+        let spacing: CGFloat = dimension == 5 ? 8 : 10
+        let padding: CGFloat = dimension == 5 ? 18 : 20
+        let margins = 2 * padding + CGFloat(dimension - 1) * spacing
+
         GeometryReader { proxy in
-            let dimension = max(grid.count, 1)
             let positions = grid.indices.flatMap { row in
                 grid[row].indices.map { Position(row: row, col: $0) }
             }
-            let spacing: CGFloat = dimension == 5 ? 8 : 10
-            let padding: CGFloat = dimension == 5 ? 18 : 20
-            let tileSize = max(
-                46,
-                min(
-                    84,
-                    (
-                        proxy.size.width
-                        - (padding * 2)
-                        - (CGFloat(dimension - 1) * spacing)
-                    ) / CGFloat(dimension)
-                )
-            )
+            let tileSize = max(0, (proxy.size.width - margins) / CGFloat(dimension))
             let columns = Array(repeating: GridItem(.fixed(tileSize), spacing: spacing), count: dimension)
             let layout = BoardLayout(
                 boardSize: proxy.size,
@@ -40,7 +31,7 @@ struct BoggleGridView: View {
                 padding: padding
             )
 
-            ZStack {
+            let board = ZStack {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -61,27 +52,26 @@ struct BoggleGridView: View {
                     ForEach(positions, id: \.self) { position in
                         let selectionIndex = selectedLetters.firstIndex(of: position)
 
-                        BoggleTile(
-                            letter: String(grid[position.row][position.col]),
+                        let tile = BoggleTile(
+                            letter: grid[position.row][position.col],
                             tileSize: tileSize,
                             selectionIndex: selectionIndex
                         )
                         .contentShape(Rectangle())
-                        .onTapGesture {
-                            guard isInteractive else { return }
-                            onSelect(position)
-                        }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(grid[position.row][position.col]) tile, row \(position.row + 1), column \(position.col + 1)")
                         .accessibilityValue(
                             selectionIndex.map { "Selected, step \($0 + 1)" } ?? "Not selected"
                         )
-                        .accessibilityHint(isInteractive ? "Double-tap to add or remove this tile." : "The round is over.")
-                        .accessibilityAddTraits(.isButton)
                         .accessibilityIdentifier("boardTile_\(position.row)_\(position.col)")
-                        .accessibilityAction {
-                            guard isInteractive else { return }
-                            onSelect(position)
+
+                        if let onSelect {
+                            tile
+                                .onTapGesture { onSelect(position) }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { onSelect(position) }
+                        } else {
+                            tile.accessibilityAddTraits(.isStaticText)
                         }
                     }
                 }
@@ -89,31 +79,28 @@ struct BoggleGridView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 6, coordinateSpace: .local)
-                    .onChanged { value in
-                        handleDragChange(value, layout: layout)
-                    }
-                    .onEnded { _ in
-                        dragOrigin = nil
-                        lastDraggedPosition = nil
-                    }
-            )
+            if let onSelect {
+                board.highPriorityGesture(
+                    DragGesture(minimumDistance: 6, coordinateSpace: .local)
+                        .onChanged { value in
+                            handleDragChange(value, layout: layout, onSelect: onSelect)
+                        }
+                        .onEnded { _ in
+                            dragOrigin = nil
+                            lastDraggedPosition = nil
+                        }
+                )
+            } else {
+                board
+            }
         }
-        .frame(height: boardHeight)
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: 84 * CGFloat(dimension) + margins)
+        .frame(maxWidth: .infinity)
+        .environment(\.layoutDirection, .leftToRight)
     }
 
-    private var boardHeight: CGFloat {
-        switch grid.count {
-        case 5:
-            return 396
-        default:
-            return 314
-        }
-    }
-
-    private func handleDragChange(_ value: DragGesture.Value, layout: BoardLayout) {
-        guard isInteractive else { return }
+    private func handleDragChange(_ value: DragGesture.Value, layout: BoardLayout, onSelect: (Position) -> Void) {
         guard let startPosition = layout.position(at: value.startLocation) else { return }
 
         if dragOrigin == nil {
@@ -180,13 +167,14 @@ private struct BoggleTile: View {
     }
 
     var body: some View {
+        let tileShape = RoundedRectangle(cornerRadius: min(20, tileSize * 0.30), style: .continuous)
         ZStack {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            tileShape
                 .fill(
                     LinearGradient(
                         colors: isSelected
                             ? [
-                                Color(red: 0.19, green: 0.57, blue: 0.50),
+                                Color(red: 0.16, green: 0.48, blue: 0.43),
                                 Color(red: 0.11, green: 0.33, blue: 0.38)
                             ]
                             : [
@@ -198,7 +186,7 @@ private struct BoggleTile: View {
                     )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    tileShape
                         .stroke(
                             isSelected
                                 ? Color.white.opacity(0.76)
@@ -212,6 +200,7 @@ private struct BoggleTile: View {
                 .foregroundStyle(isSelected ? Color.white : Color(red: 0.12, green: 0.22, blue: 0.30))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .offset(y: min(3, max(0, (48 - tileSize) * 0.2)))
         }
         .overlay(alignment: .topLeading) {
             if let selectionIndex {
@@ -219,8 +208,8 @@ private struct BoggleTile: View {
                     .font(.system(size: max(10, tileSize * 0.13 + 2), weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Color.white)
-                    .padding(.top, 7)
-                    .padding(.leading, 8)
+                    .padding(.top, min(7, tileSize * 0.08))
+                    .padding(.leading, min(8, tileSize * 0.14))
             }
         }
         .frame(width: tileSize, height: tileSize)

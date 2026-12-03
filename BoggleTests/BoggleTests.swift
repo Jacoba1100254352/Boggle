@@ -3,6 +3,7 @@
 //  BoggleTests
 //
 
+import SwiftUI
 import XCTest
 @testable import Boggle
 
@@ -103,6 +104,39 @@ final class BoggleTests: XCTestCase {
     }
 
     @MainActor
+    func testRepeatSubmissionsScoreTwiceButCountAsOneDiscovery() {
+        let vm = GameViewModel(dictionary: ["cat"])
+        var settings = GameSettings.classic
+        settings.options.remove(.uniqueWords)
+        vm.applySettings(settings)
+        vm.grid = makeGrid(["CATA", "BBBB", "EEEE", "FFFF"])
+
+        for _ in 0..<2 {
+            vm.currentWord = "CAT"
+            XCTAssertTrue(vm.submitWord(selectedLetters: []))
+        }
+
+        XCTAssertEqual(vm.score, 2)
+        XCTAssertEqual(vm.foundWords, ["cat", "cat"])
+        XCTAssertEqual(vm.foundWordSet, ["cat"])
+    }
+
+    @MainActor
+    func testExpiredRoundRejectsSubmissionBeforeTheNextTimerTick() {
+        let vm = GameViewModel(dictionary: ["cat"])
+        vm.applySettings(.classic)
+        vm.startGame(now: Date().addingTimeInterval(-181))
+        vm.grid = makeGrid(["CATA", "BBBB", "EEEE", "FFFF"])
+        vm.currentWord = "CAT"
+
+        XCTAssertGreaterThan(vm.timeRemaining, 0)
+        XCTAssertFalse(vm.submitWord(selectedLetters: []))
+        XCTAssertTrue(vm.isRoundOver)
+        XCTAssertTrue(vm.foundWords.isEmpty)
+        XCTAssertEqual(vm.score, 0)
+    }
+
+    @MainActor
     func testShortWordsScoreZeroWhenMinimumLengthRuleIsDisabled() {
         let vm = GameViewModel(dictionary: ["an"])
         let settings = GameSettings(
@@ -196,6 +230,7 @@ final class BoggleTests: XCTestCase {
         let vm = GameViewModel(dictionary: ["cat"])
         let start = Date(timeIntervalSinceReferenceDate: 1_000)
 
+        vm.applySettings(.classic)
         vm.startGame(now: start)
         vm.refreshTimer(at: start.addingTimeInterval(61.2))
 
@@ -205,6 +240,35 @@ final class BoggleTests: XCTestCase {
 
         XCTAssertTrue(vm.isRoundOver)
         XCTAssertEqual(vm.timeRemaining, 0)
+    }
+
+    @MainActor
+    func testNumberedBoardFitsCompactAndWideLayouts() throws {
+        let layouts: [(dimension: Int, width: CGFloat, height: CGFloat)] = [
+            (5, 244, 244), (4, 440, 406), (5, 700, 488)
+        ]
+        for layout in layouts {
+            let lastColumn = layout.dimension - 1
+            var grid = Array(repeating: Array(repeating: "W", count: layout.dimension), count: layout.dimension)
+            grid[1][0] = "Qu"
+            let path = (0..<(2 * layout.dimension)).map { index in
+                index < layout.dimension
+                    ? Position(row: 0, col: index)
+                    : Position(row: 1, col: lastColumn - (index - layout.dimension))
+            }
+            let board = BoggleGridView(grid: grid, selectedLetters: path)
+            let renderer = ImageRenderer(content: board)
+            renderer.proposedSize = ProposedViewSize(width: layout.width, height: nil)
+            renderer.scale = 2
+
+            let image = try XCTUnwrap(renderer.uiImage)
+            XCTAssertEqual(image.size.width, layout.width, accuracy: 1)
+            XCTAssertEqual(image.size.height, layout.height, accuracy: 1)
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "\(layout.dimension)x\(layout.dimension) board at \(Int(layout.width)) points"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
     }
 
     private func makeGrid(_ rows: [String]) -> [[String]] {

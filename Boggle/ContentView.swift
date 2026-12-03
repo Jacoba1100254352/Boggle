@@ -6,6 +6,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @StateObject private var vm = GameViewModel()
     @State private var selected: [Position] = []
     @State private var showingSettings = false
@@ -17,33 +18,44 @@ struct ContentView: View {
     ]
 
     var body: some View {
-        ZStack {
-            backgroundLayer
-
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 16) {
-                    topBar
-                    statusRail
-                    boardPanel
-                    if vm.isRoundOver {
-                        roundReviewPanel
-                    } else {
-                        wordBankPanel
+        Group {
+            if verticalSizeClass == .compact {
+                GeometryReader { proxy in
+                    let spacing: CGFloat = 12
+                    let boardWidth = min((proxy.size.width - spacing) / 2, proxy.size.height)
+                    HStack(spacing: spacing) {
+                        gameBoard
+                            .frame(width: max(0, boardWidth))
+                        ScrollView {
+                            VStack(spacing: spacing) {
+                                topBar
+                                statusRail
+                                roundControls
+                                wordList
+                            }
+                        }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, 136)
-            }
-        }
-        .navigationBarHidden(true)
-        .safeAreaInset(edge: .bottom) {
-            if vm.isRoundOver {
-                roundOverBar
+                .padding(8)
             } else {
-                composerBar
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 12) {
+                        topBar
+                        statusRail
+                        boardPanel
+                        wordList
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    roundControls
+                }
             }
         }
+        .background { backgroundLayer }
+        .navigationBarHidden(true)
         .sheet(isPresented: $showingSettings) {
             RuleSettingsView(vm: vm)
         }
@@ -51,7 +63,7 @@ struct ContentView: View {
             WordPathPreviewSheet(
                 grid: vm.grid,
                 match: match,
-                isFound: foundWordSet.contains(match.word)
+                isFound: vm.foundWordSet.contains(match.word)
             )
         }
         .confirmationDialog(
@@ -161,6 +173,26 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder private var roundControls: some View {
+        if vm.isRoundOver {
+            roundOverBar
+        } else {
+            composerBar
+        }
+    }
+
+    @ViewBuilder private var wordList: some View {
+        if vm.isRoundOver {
+            roundReviewPanel
+        } else {
+            wordBankPanel
+        }
+    }
+
+    private var gameBoard: some View {
+        BoggleGridView(grid: vm.grid, selectedLetters: selected, onSelect: vm.isRoundOver ? nil : select)
+    }
+
     private var boardPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
@@ -180,7 +212,7 @@ struct ContentView: View {
                         )
                         .foregroundStyle(Color(red: 0.13, green: 0.31, blue: 0.39))
 
-                    FootnoteBadge(title: "Found", value: "\(vm.foundWords.count)")
+                    FootnoteBadge(title: "Found", value: "\(vm.foundWordSet.count)")
                 }
 
                 Text(vm.isRoundOver ? "Round over. Review every playable word below." : "Drag or tap letters, then submit.")
@@ -188,7 +220,7 @@ struct ContentView: View {
                     .foregroundStyle(Color(red: 0.35, green: 0.42, blue: 0.48))
             }
 
-            BoggleGridView(grid: vm.grid, selectedLetters: $selected, isInteractive: !vm.isRoundOver, onSelect: select)
+            gameBoard
 
             HStack(spacing: 10) {
                 FootnoteBadge(title: "Required", value: minimumWordRequirement)
@@ -308,7 +340,7 @@ struct ContentView: View {
             }
 
             HStack(spacing: 10) {
-                FootnoteBadge(title: "Found", value: "\(vm.foundWords.count)")
+                FootnoteBadge(title: "Found", value: "\(vm.foundWordSet.count)")
                 FootnoteBadge(title: "Available", value: vm.isSearchingAvailableWords ? "..." : "\(vm.availableWords.count)")
                 FootnoteBadge(title: "Coverage", value: solutionCoverage)
                 Spacer()
@@ -375,7 +407,8 @@ struct ContentView: View {
     }
 
     private var roundReviewPanel: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let found = vm.foundWordSet
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Round Review")
@@ -394,8 +427,8 @@ struct ContentView: View {
             }
 
             HStack(spacing: 10) {
-                FootnoteBadge(title: "Found", value: "\(vm.foundWords.count)")
-                FootnoteBadge(title: "Missed", value: "\(missedWords.count)")
+                FootnoteBadge(title: "Found", value: "\(found.count)")
+                FootnoteBadge(title: "Missed", value: vm.isSearchingAvailableWords ? "..." : "\(vm.availableWords.count - found.count)")
                 FootnoteBadge(title: "Coverage", value: solutionCoverage)
             }
 
@@ -436,7 +469,7 @@ struct ContentView: View {
                         } label: {
                             SolutionWordRow(
                                 match: match,
-                                isFound: foundWordSet.contains(match.word)
+                                isFound: found.contains(match.word)
                             )
                         }
                         .buttonStyle(.plain)
@@ -473,17 +506,10 @@ struct ContentView: View {
         return "No minimum"
     }
 
-    private var foundWordSet: Set<String> {
-        Set(vm.foundWords)
-    }
-
-    private var missedWords: [BoardWordMatch] {
-        vm.availableWords.filter { !foundWordSet.contains($0.word) }
-    }
-
     private var solutionCoverage: String {
+        if vm.isSearchingAvailableWords { return "..." }
         guard !vm.availableWords.isEmpty else { return "0%" }
-        let ratio = Double(foundWordSet.count) / Double(vm.availableWords.count)
+        let ratio = Double(vm.foundWordSet.count) / Double(vm.availableWords.count)
         return "\(Int((ratio * 100).rounded()))%"
     }
 
@@ -788,7 +814,13 @@ private struct WordPathPreviewSheet: View {
                         }
                     }
 
-                    WordPathBoardPreview(grid: grid, path: match.path)
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Board path")
+                            .font(.headline)
+                            .foregroundStyle(Color(red: 0.09, green: 0.18, blue: 0.26))
+
+                        BoggleGridView(grid: grid, selectedLetters: match.path)
+                    }
                 }
                 .padding(20)
             }
@@ -814,92 +846,5 @@ private struct WordPathPreviewSheet: View {
             }
         }
         .navigationViewStyle(.stack)
-    }
-}
-
-private struct WordPathBoardPreview: View {
-    let grid: [[String]]
-    let path: [Position]
-
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: grid.count == 5 ? 8 : 10), count: max(grid.count, 1))
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Board path")
-                .font(.headline)
-                .foregroundStyle(Color(red: 0.09, green: 0.18, blue: 0.26))
-
-            LazyVGrid(columns: columns, spacing: grid.count == 5 ? 8 : 10) {
-                ForEach(grid.indices.flatMap { row in
-                    grid[row].indices.map { Position(row: row, col: $0) }
-                }, id: \.self) { position in
-                    let selectionIndex = path.firstIndex(of: position)
-
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: selectionIndex == nil
-                                        ? [
-                                            Color.white,
-                                            Color(red: 0.86, green: 0.92, blue: 0.96)
-                                        ]
-                                        : [
-                                            Color(red: 0.19, green: 0.57, blue: 0.50),
-                                            Color(red: 0.11, green: 0.33, blue: 0.38)
-                                        ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .stroke(
-                                        selectionIndex == nil
-                                            ? Color(red: 0.28, green: 0.42, blue: 0.52).opacity(0.14)
-                                            : Color.white.opacity(0.78),
-                                        lineWidth: selectionIndex == nil ? 1 : 2
-                                    )
-                            )
-
-                        Text(grid[position.row][position.col])
-                            .font(.system(size: 24, weight: .black, design: .rounded))
-                            .foregroundStyle(selectionIndex == nil ? Color(red: 0.12, green: 0.22, blue: 0.30) : Color.white)
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if let selectionIndex {
-                            Text("\(selectionIndex + 1)")
-                                .font(.caption2.weight(.black))
-                                .foregroundStyle(Color(red: 0.09, green: 0.28, blue: 0.33))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 4)
-                                .background(
-                                    Capsule(style: .continuous)
-                                        .fill(Color.white.opacity(0.94))
-                                )
-                                .padding(7)
-                        }
-                    }
-                    .aspectRatio(1, contentMode: .fit)
-                    .shadow(
-                        color: Color.black.opacity(selectionIndex == nil ? 0.06 : 0.14),
-                        radius: selectionIndex == nil ? 8 : 14,
-                        x: 0,
-                        y: selectionIndex == nil ? 6 : 10
-                    )
-                }
-            }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color.white.opacity(0.78))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 28, style: .continuous)
-                            .stroke(Color.white.opacity(0.94), lineWidth: 1)
-                    )
-            )
-        }
     }
 }
