@@ -1,4 +1,4 @@
-# Letterfen word list
+# Bundled word list
 
 The game ships 78,949 distinct U.S. English spellings from the English Speller Database (SCOWL), dated February 25, 2026. The list is bundled for offline scoring and board review. It includes common two-letter words and words containing “qu”. Entries available only as proper names or acronyms are excluded by retaining lowercase ASCII spellings.
 

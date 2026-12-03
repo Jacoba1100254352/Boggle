@@ -5,7 +5,7 @@
 
 import SwiftUI
 import XCTest
-@testable import Letterfen
+@testable import WordGrid
 
 final class BoggleTests: XCTestCase {
 
@@ -93,6 +93,16 @@ final class BoggleTests: XCTestCase {
         XCTAssertEqual(vm.foundWords, ["ant"])
         XCTAssertEqual(vm.score, 1)
         XCTAssertNil(vm.userMessage)
+    }
+
+    func testBundledPublisherPagesAreAvailableOffline() throws {
+        for (page, heading) in [(PublisherGuide.privacy, "Privacy policy"), (.support, "Game help")] {
+            let file = try XCTUnwrap(page.bundledPage)
+            let html = try String(contentsOf: file, encoding: .utf8)
+            XCTAssertTrue(html.contains("<h1>\(heading)</h1>"))
+            let style = file.deletingLastPathComponent().appendingPathComponent("guide.css")
+            XCTAssertTrue(FileManager.default.fileExists(atPath: style.path))
+        }
     }
 
     func testBundledWordListAndRedistributionNotice() throws {

@@ -107,11 +107,11 @@ struct RuleSettingsView: View {
 
     private var aboutLinks: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Link("Privacy policy", destination: URL(string: "https://jacoba1100254352.github.io/letterfen-support/privacy.html")!)
+            PublisherGuideLink(page: .privacy)
                 .accessibilityIdentifier("privacyPolicyLink")
                 .frame(minHeight: 44)
             Divider()
-            Link("Contact support", destination: URL(string: "https://jacoba1100254352.github.io/letterfen-support/")!)
+            PublisherGuideLink(page: .support)
                 .accessibilityIdentifier("supportLink")
                 .frame(minHeight: 44)
             Divider()

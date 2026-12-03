@@ -21,7 +21,7 @@ final class BoggleUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Letterfen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["gameTitle"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["newRoundButton"].exists)
         XCTAssertTrue(app.buttons["gameSettingsButton"].exists)
         XCTAssertTrue(app.textFields["wordInput"].exists)

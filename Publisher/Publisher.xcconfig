@@ -1,0 +1,9 @@
+// Used by both project configurations and all three targets.
+PUBLISHER_DISPLAY_NAME = Word Grid
+PUBLISHER_BUNDLE_ID = org.example.wordgrid.handoff
+DEVELOPMENT_TEAM =
+
+// Leave empty to use the bundled player guide. In an xcconfig use, for example,
+// https:/$()/games.example.org/privacy.html so // is not parsed as a comment.
+PUBLISHER_PRIVACY_URL =
+PUBLISHER_SUPPORT_URL =

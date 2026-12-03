@@ -144,7 +144,7 @@ struct ContentView: View {
             }
 
             HStack(spacing: 8) {
-                Image("LetterfenMark")
+                Image("GridMark")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
@@ -156,7 +156,8 @@ struct ContentView: View {
                     )
                     .accessibilityHidden(true)
 
-                Text("Letterfen")
+                Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Word Grid")
+                    .accessibilityIdentifier("gameTitle")
                     .font(.title3.weight(.black))
                     .foregroundStyle(Color(red: 0.06, green: 0.16, blue: 0.24))
                     .lineLimit(1)

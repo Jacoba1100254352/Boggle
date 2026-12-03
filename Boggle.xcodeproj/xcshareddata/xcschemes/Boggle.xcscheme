@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "F44913B62AF59536001BBA2D"
-               BuildableName = "Letterfen.app"
+               BuildableName = "WordGrid.app"
                BlueprintName = "Boggle"
                ReferencedContainer = "container:Boggle.xcodeproj">
             </BuildableReference>
@@ -81,7 +81,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F44913B62AF59536001BBA2D"
-            BuildableName = "Letterfen.app"
+            BuildableName = "WordGrid.app"
             BlueprintName = "Boggle"
             ReferencedContainer = "container:Boggle.xcodeproj">
          </BuildableReference>
@@ -102,7 +102,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F44913B62AF59536001BBA2D"
-            BuildableName = "Letterfen.app"
+            BuildableName = "WordGrid.app"
             BlueprintName = "Boggle"
             ReferencedContainer = "container:Boggle.xcodeproj">
          </BuildableReference>
@@ -119,7 +119,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F44913B62AF59536001BBA2D"
-            BuildableName = "Letterfen.app"
+            BuildableName = "WordGrid.app"
             BlueprintName = "Boggle"
             ReferencedContainer = "container:Boggle.xcodeproj">
          </BuildableReference>
